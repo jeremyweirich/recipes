@@ -45,13 +45,7 @@ const step = (name) => console.log(`- ${name}`);
 try {
   await page.goto("http://localhost:8765/");
 
-  step("sign in rejects a wrong password, then accepts the right one");
-  await page.fill("#auth-email", "jeremy@example.com");
-  await page.fill("#auth-password", "nope");
-  await page.click("#auth-form button");
-  await page.waitForFunction(() => document.getElementById("auth-error").textContent.includes("don't match"));
-  await page.fill("#auth-password", "pw");
-  await page.click("#auth-form button");
+  step("opens straight to the plan");
   await page.waitForSelector("#app:not([hidden]) .card.top");
   const photoWidth = await page.$eval(".card.top .card-photo", (el) => el.getBoundingClientRect().width);
   assert.ok(photoWidth > 300, `top card picture should span the card (was ${photoWidth}px)`);

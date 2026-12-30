@@ -58,12 +58,8 @@ A phone web app in `app/`, deployed to GitHub Pages on every push to `main`. Add
 
 ### One-time setup
 
-1. **Database:** already set up (applied 2026-11-09 through the Supabase connector). Future schema changes go in a new file in `supabase/migrations/` and get applied the same way; the file names match the versions Supabase records.
-2. **Household members:** in the SQL editor, run
-   `insert into public.members (email) values ('you@example.com'), ('spouse@example.com');`
-   Keep these emails out of the repo.
-3. **Accounts:** Supabase → Authentication → Users → Add user → Create new user, with "Auto confirm" on, for each of you. Then turn off "Allow new users to sign up" under Authentication → Sign In / Providers.
-4. **Hosting:** GitHub → Settings → Pages → Source: **GitHub Actions**.
+1. **Database:** already set up (applied 2026-11-09 through the Supabase connector). Future schema changes go in a new file in `supabase/migrations/` and get applied the same way; the file names match the versions Supabase records. There is no login: anyone with the app's address can see and edit the list.
+2. **Hosting:** GitHub → Settings → Pages → Source: **GitHub Actions**.
 
 ### Developing
 

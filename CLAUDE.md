@@ -5,9 +5,9 @@ Shared meal-planning + grocery web app for Jeremy (Android) and his wife (iPhone
 ## Plan
 - Recipes live in `recipes/*.md` (YAML front matter + markdown body). Format is documented in README.md; `scripts/build-recipes.mjs` validates and emits `dist/recipes.json`.
 - `sections.json` = store sections in walking order, ingredient → section map, pantry staples.
-- App (`app/`): weekly swipe deck of recipe cards → picked recipes add ingredients to a shared grocery list grouped by store section; either person can add/remove/check items. Static site on GitHub Pages; shared state in Supabase (realtime, simple auth for two users). Should tolerate poor in-store signal (offline, sync later).
+- App (`app/`): weekly swipe deck of recipe cards → picked recipes add ingredients to a shared grocery list grouped by store section; either person can add/remove/check items. Static site on GitHub Pages; shared state in Supabase (realtime, no login). Should tolerate poor in-store signal (offline, sync later).
 - Combine ingredients by `item`: weights merge (oz/lb), volumes merge (tsp/tbsp/cup), counts merge by unit. Weight and count of the same item stay side by side ("onion: 1 + ½ lb").
-- Repo is public: never commit secrets. The Supabase anon key is fine in client code only with row-level security on.
+- Repo is public: never commit secrets. The Supabase publishable key is fine in client code; there is no login, so it can read and edit the shared tables (by choice).
 
 ## Measurements (standing rule: apply quietly)
 - US kitchen units only: cups/tbsp/tsp for volume, lb (oz only under ¼ lb) for weight, counts (`whole`, `clove`, `can`, `bunch`…) for things bought by the piece. Prefer counts when that's how it's bought (2 medium turnips, not ⅔ lb).
@@ -29,5 +29,5 @@ Shared meal-planning + grocery web app for Jeremy (Android) and his wife (iPhone
 - `app/js/combine.js`: pure merging/formatting/section-guessing; `app/js/units.js`: US unit conversion (both unit tested in `test/combine.test.mjs`).
 - `scripts/generate-photos.mjs`: Pollinations placeholders, run in the deploy workflow; regenerates when a recipe's `photo_prompt` changes (tracked in `recipes/photos/generated/prompts.json`).
 - `app/sw.js`: shell cached per build (`__BUILD__` stamped by `scripts/build-site.mjs`); Supabase never cached.
-- `supabase/migrations/`: schema. Access = signed in AND email in `public.members` (`is_member()`). New tables need explicit grants + RLS.
+- `supabase/migrations/`: schema. No login: `anon` can read and write the shared tables. New tables need explicit grants + RLS policies for `anon`.
 - After UI changes: `npm run build && PLAYWRIGHT=<path> node test/e2e.mjs` and look at `test/shots/`.

@@ -82,21 +82,6 @@
     </nav>
   </div>
 
-  <section id="auth-view" class="auth" hidden>
-    <div class="auth-card">
-      <h1 class="wordmark">Recipe Box</h1>
-      <p>Sign in to plan the week and share the grocery list.</p>
-      <form id="auth-form">
-        <label for="auth-email">Email</label>
-        <input id="auth-email" type="email" autocomplete="username" required>
-        <label for="auth-password">Password</label>
-        <input id="auth-password" type="password" autocomplete="current-password" required>
-        <p class="error" id="auth-error" role="alert"></p>
-        <button type="submit" class="primary">Sign in</button>
-      </form>
-    </div>
-  </section>
-
   <dialog id="recipe-sheet" class="sheet" aria-labelledby="recipe-title">
     <div class="sheet-body">
       <button class="icon-btn close" data-close aria-label="Close">
@@ -132,8 +117,6 @@
       <div class="sheet-actions">
         <button class="primary" id="new-week">Start a new week</button>
       </div>
-      <p class="signed-in" id="signed-in"></p>
-      <button class="text-btn" id="sign-out">Sign out</button>
     </div>
   </dialog>
 </body>

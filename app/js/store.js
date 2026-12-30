@@ -18,7 +18,6 @@ export function createStore(client) {
   let outbox = load(OUTBOX_KEY, []);
   let state = replay(server, outbox);
   let status = { online: navigator.onLine, syncing: false, lastError: null };
-  let channel = null;
   let flushing = false;
   let refreshTimer = null;
   const listeners = new Set();
@@ -103,7 +102,7 @@ export function createStore(client) {
   }
 
   function connect() {
-    channel = client.channel("household");
+    const channel = client.channel("household");
     for (const table of TABLES) {
       channel.on("postgres_changes", { event: "*", schema: "public", table }, refreshSoon);
     }
@@ -116,21 +115,14 @@ export function createStore(client) {
     flush().then(refresh);
   }
 
-  function disconnect() {
-    if (channel) client.removeChannel(channel);
-    channel = null;
-  }
-
   return {
     get state() { return state; },
     subscribe(fn) { listeners.add(fn); fn(state, { ...status, pending: outbox.length }); return () => listeners.delete(fn); },
     connect,
-    disconnect,
     refresh,
     upsert: (table, rows) => enqueue({ kind: "upsert", table, rows }),
     update: (table, ids, patch) => enqueue({ kind: "update", table, ids, patch }),
     remove: (table, ids) => enqueue({ kind: "delete", table, ids }),
-    clearLocal() { localStorage.removeItem(SNAPSHOT_KEY); localStorage.removeItem(OUTBOX_KEY); },
   };
 }
 

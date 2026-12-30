@@ -34,52 +34,6 @@ let currentList = { sections: [], staples: [] };
 let skipped = new Set(JSON.parse(localStorage.getItem(SKIPPED_KEY) || "[]"));
 let deckSignature = "";
 
-// ---------- auth ----------
-
-const { data: { session } } = await client.auth.getSession();
-client.auth.onAuthStateChange((event) => { if (event === "SIGNED_OUT") showAuth(); });
-if (session) start(session); else showAuth();
-
-function showAuth(message = "") {
-  $("app").hidden = true;
-  $("auth-view").hidden = false;
-  $("auth-error").textContent = message;
-}
-
-$("auth-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const btn = e.submitter;
-  btn.disabled = true;
-  $("auth-error").textContent = "";
-  const { data, error } = await client.auth.signInWithPassword({
-    email: $("auth-email").value.trim(),
-    password: $("auth-password").value,
-  });
-  btn.disabled = false;
-  if (error) {
-    $("auth-error").textContent = /invalid/i.test(error.message)
-      ? "That email and password don't match. Check them and try again."
-      : `Couldn't sign in: ${error.message}`;
-    return;
-  }
-  start(data.session);
-});
-
-async function start(session) {
-  const { data: isMember, error } = await client.rpc("is_member");
-  if (!error && isMember === false) {
-    await client.auth.signOut();
-    showAuth("This account isn't on the household list yet. Add its email to the members table in Supabase, then sign in again.");
-    return;
-  }
-  $("signed-in").textContent = `Signed in as ${session.user.email}`;
-  $("auth-view").hidden = true;
-  $("app").hidden = false;
-  store = createStore(client);
-  store.subscribe(render);
-  store.connect();
-}
-
 // ---------- rendering ----------
 
 function render(next, status) {
@@ -439,16 +393,16 @@ $("new-week").addEventListener("click", () => {
   setSkipped(new Set());
   $("menu-sheet").close();
 });
-$("sign-out").addEventListener("click", async () => {
-  store?.disconnect();
-  store?.clearLocal();
-  localStorage.removeItem(SKIPPED_KEY);
-  await client.auth.signOut();
-  location.reload();
-});
 
 for (const d of document.querySelectorAll("dialog")) {
   d.addEventListener("click", (e) => {
     if (e.target === d || e.target.closest("[data-close]")) d.close();
   });
 }
+
+// ---------- start ----------
+
+$("app").hidden = false;
+store = createStore(client);
+store.subscribe(render);
+store.connect();

@@ -50,20 +50,6 @@
     };
   }
 
-  let session = JSON.parse(localStorage.getItem("fake.session") || "null");
-  const authListeners = [];
-  const auth = {
-    getSession: async () => ({ data: { session } }),
-    onAuthStateChange: (cb) => { authListeners.push(cb); return { data: { subscription: { unsubscribe() {} } } }; },
-    async signInWithPassword({ email, password }) {
-      if (password !== "pw") return { data: {}, error: { message: "Invalid login credentials" } };
-      session = { user: { email } };
-      localStorage.setItem("fake.session", JSON.stringify(session));
-      return { data: { session }, error: null };
-    },
-    async signOut() { session = null; localStorage.removeItem("fake.session"); authListeners.forEach((cb) => cb("SIGNED_OUT", null)); return { error: null }; },
-  };
-
   window.__fake = {
     get db() { return db; },
     setOffline(v) { offline = v; },
@@ -71,14 +57,11 @@
   };
   window.__FAKE_SUPABASE__ = {
     from,
-    auth,
-    rpc: async (fn) => (fn === "is_member" ? { data: session?.user.email !== "stranger@example.com", error: null } : { data: null, error: { message: "no fn" } }),
     channel() {
       return {
         on(_evt, filter, cb) { handlers.push({ table: filter.table, cb }); return this; },
         subscribe() { return this; },
       };
     },
-    removeChannel() {},
   };
 })();
